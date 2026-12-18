@@ -79,6 +79,8 @@
   --tab-to: 38 29 29;
   --floor-top: #121a12;
   --floor-bottom: #1b261b;
+  --floor-hill-far: #1c2a1d;
+  --floor-hill: #223424;
   --shadow-card: inset 0 1px 0 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-lift: inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 22px 44px -24px rgb(0 0 0 / 0.9);
 }
@@ -119,6 +121,8 @@
   --tab-to: 94 60 60;
   --floor-top: #eef3dc;
   --floor-bottom: #dbe7c4;
+  --floor-hill-far: #c9dba6;
+  --floor-hill: #b5cd8e;
   --shadow-card: 0 1px 2px rgb(72 56 56 / 0.06), 0 8px 24px -14px rgb(72 56 56 / 0.2);
   --shadow-lift: 0 2px 4px rgb(72 56 56 / 0.06), 0 22px 44px -22px rgb(72 56 56 / 0.32);
 }

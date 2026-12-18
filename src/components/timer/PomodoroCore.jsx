@@ -47,8 +47,17 @@ export default function PomodoroCore({ pomodoro, large = false, onNote }) {
 
   return (
     <div className="flex w-full flex-col items-center gap-3 short:gap-2.5 tiny:gap-2 sm:gap-4">
-      {/* Sized by height too, so the clock and the button stay on short screens. */}
-      <div className={`relative ${large ? 'w-[min(80vw,50dvh,28rem)]' : 'w-full max-w-[min(16rem,25dvh)] short:max-w-[min(16rem,22dvh)] tiny:max-w-[min(16rem,20dvh)] sm:max-w-[min(19rem,36dvh)]'}`}>
+      {/* Sized by height too, so the clock and the button stay on short screens. During a block the
+          card holds little else, so the forest takes the room: it is what the block is about. */}
+      <div
+        className={`relative transition-[max-width] duration-700 ease-spring ${
+          large
+            ? 'w-[min(80vw,50dvh,28rem)]'
+            : focusing
+              ? 'w-full max-w-[min(22rem,40dvh)] tiny:max-w-[min(20rem,36dvh)] sm:max-w-[min(24rem,44dvh)]'
+              : 'w-full max-w-[min(16rem,25dvh)] short:max-w-[min(16rem,22dvh)] tiny:max-w-[min(16rem,20dvh)] sm:max-w-[min(19rem,36dvh)]'
+        }`}
+      >
         <ProgressRing progress={timer ? progress : 0} color={onBreak ? '#ccd478' : category?.color ?? '#2d7749'} live={focusing}>
           {onBreak ? (
             <div key={`break-${state.prefs.breakGuide}`} className="size-full animate-scene-in">

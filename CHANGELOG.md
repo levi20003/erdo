@@ -2,6 +2,17 @@
 
 All notable changes. Dates are release dates in Europe/Budapest.
 
+## 1.6.0 — 2026-12-18 · Plants redrawn, a forest you can see
+
+### Changed
+- **All ten plants redrawn.** Crowns are now a single, full mass of foliage, lit from the upper left with a darker rim below, instead of a few flat circles on a stick. Trunks taper and flare at the roots, branches show between the clumps, and every plant casts a soft shadow on the ground. Highlights:
+  - Trees grow the way trees do: a seed on a little mound of soil, then **a thin stem with two seed leaves** (no more tiny stump), then a trunk and a crown that fills out stage by stage.
+  - The **fir** has drooping, two-tone tiers; the **moss** grows over the rock as a blanket and down its sides; the **willow** hangs in curtains from a domed crown; the **sequoia** is a dense cone on a massive red trunk; the **cherry** turns from green to full bloom; the **sunflower** head has its seeds in a real spiral.
+- **The scene puts the plant first.** Hazy far hills and a lower ridge with small trees at the edges replace the tall triangle trees that crowded the plant; the plant stands on a soft rise in the middle, with a light vignette. Nights are a little lighter, with a crescent moon and more stars.
+- **During a focus block the forest takes the room**: the scene grows from about 180 px to about 300 px on a phone (it shrinks back afterwards); the card held little else at that point.
+- **My forest** has ground: the plants stand on rolling hills instead of floating on a flat panel.
+- **Locked plants are silhouettes** in the collection and in "Next plant" (hover reveals them), so they no longer look like withered ones.
+
 ## 1.5.1 — 2026-12-18 · Patched build and test toolchain
 
 No change for users: the app is built from the same code into the same files (only the version number differs).

@@ -38,6 +38,7 @@ main.jsx
 | `src/lib/yearmap.js`, `src/lib/season.js` | Year map data; the season the forest scene dresses for. |
 | `src/hooks/` | React wiring: `usePomodoro`, `useStrictMode`, `useTicker`, `useWakeLock`, `useSoundscape`, `useTab`, `useToday`, … |
 | `src/components/` | UI, grouped by area (timer, growth, forest, stats, settings, sound, onboarding, layout, share, feedback…). |
+| `src/components/growth/` | The forest scene (`ForestScene.jsx`: sky, hills, season, night/day), the ten plants in five stages (`items.jsx`) and their drawing helpers (`draw.jsx`: foliage clumps, tapered trunks and limbs, a shared three-tone palette; deterministic, outlines cached). |
 | `public/sw.js` | Service worker; `vite.config.js` injects the hashed asset list at build time. |
 
 ## State
