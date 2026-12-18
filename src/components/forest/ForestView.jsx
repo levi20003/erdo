@@ -34,6 +34,16 @@ const growthOf = (s) => (s.status === 'completed' ? 1 : Math.min(1, s.durationSe
 const FLOOR =
   'rounded-3xl bg-[radial-gradient(ellipse_at_50%_0%,rgb(var(--glow)/0.16),transparent_60%),linear-gradient(to_bottom,var(--floor-top),var(--floor-bottom))] ring-1 ring-inset ring-zinc-800/60'
 
+/** Rolling ground along the bottom of the forest floor, for the plants to stand on. */
+function FloorHills() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 400 64" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full">
+      <path d="M0 30Q90 10 190 26T400 20V64H0Z" fill="var(--floor-hill-far)" />
+      <path d="M0 46Q110 30 220 42T400 38V64H0Z" fill="var(--floor-hill)" />
+    </svg>
+  )
+}
+
 function Stat({ value, label, aria, tone = '' }) {
   return (
     <div aria-label={aria} className="flex flex-col items-center gap-0.5 px-2 py-1 text-center">
@@ -102,8 +112,9 @@ export default function ForestView({ onStartFocus, onShare }) {
               <Stat value={formatMinutes(minutes)} label={t.forest.stat.focus} />
             </div>
             {/* The forest floor: plants in planting order, every other one set back a little. */}
-            <div className={`mt-4 flex min-h-36 flex-col justify-end p-3 sm:p-4 ${FLOOR}`}>
-              <ul key={`${period}-${range.start.getTime()}`} className="flex flex-wrap justify-center gap-y-2">
+            <div className={`relative mt-4 flex min-h-36 flex-col justify-end overflow-hidden p-3 sm:p-4 ${FLOOR}`}>
+              <FloorHills />
+              <ul key={`${period}-${range.start.getTime()}`} className="relative flex flex-wrap justify-center gap-y-2">
                 {plants.slice(0, MAX_SHOWN).map((s, i) => {
                   const cat = categories[s.categoryId] ?? DELETED
                   return (
@@ -118,7 +129,6 @@ export default function ForestView({ onStartFocus, onShare }) {
                         aria-label={t.forest.plantLabel(cat.name, timeOf(s.end), t.forest.status[s.status])}
                         className="group relative block aspect-square w-full rounded-xl transition active:scale-90"
                       >
-                        <span aria-hidden="true" className="absolute inset-x-[18%] bottom-[6%] h-[10%] rounded-full bg-black/25 blur-[2px]" />
                         <ForestScene
                           item={cat.growth}
                           color={cat.color}
@@ -132,7 +142,7 @@ export default function ForestView({ onStartFocus, onShare }) {
                   )
                 })}
               </ul>
-              {plants.length > MAX_SHOWN && <p className="mt-3 text-center text-xs text-zinc-400">{t.forest.more(plants.length - MAX_SHOWN)}</p>}
+              {plants.length > MAX_SHOWN && <p className="relative mt-3 text-center text-xs text-zinc-400">{t.forest.more(plants.length - MAX_SHOWN)}</p>}
             </div>
             {grown.length > 0 && (
               <button type="button" onClick={() => onShare({ sessions: plants, label })} className="btn-ghost mt-4 min-h-11 w-full">
@@ -141,13 +151,14 @@ export default function ForestView({ onStartFocus, onShare }) {
             )}
           </>
         ) : (
-          <div className={`mt-4 flex flex-col items-center gap-3 px-6 py-8 text-center ${FLOOR}`}>
-            <span className="animate-float">
+          <div className={`relative mt-4 flex flex-col items-center gap-3 overflow-hidden px-6 pb-10 pt-8 text-center ${FLOOR}`}>
+            <FloorHills />
+            <span className="relative animate-float">
               <ForestScene item="tolgy" progress={0.02} backdrop={false} className="size-20" />
             </span>
-            <p className="max-w-xs text-sm leading-relaxed text-zinc-400">{completedCount ? t.forest.empty : t.forest.emptyNow}</p>
+            <p className="relative max-w-xs text-sm leading-relaxed text-zinc-400">{completedCount ? t.forest.empty : t.forest.emptyNow}</p>
             {current && (
-              <button type="button" onClick={onStartFocus} className="btn-primary mt-1 min-h-12">
+              <button type="button" onClick={onStartFocus} className="btn-primary relative mt-1 min-h-12">
                 {t.forest.emptyCta}
               </button>
             )}
@@ -173,7 +184,7 @@ export default function ForestView({ onStartFocus, onShare }) {
                   ariaLabel={t.forest.preview(name)}
                   className={`h-full w-full ${open ? '' : 'saturate-[0.55]'}`}
                   art={
-                    <span className={`relative block size-full ${open ? '' : 'opacity-60 grayscale'}`}>
+                    <span className={`relative block size-full ${open ? '' : 'opacity-30 brightness-0'}`}>
                       <ForestScene item={id} color={color} progress={1} backdrop={false} className="size-full" />
                     </span>
                   }

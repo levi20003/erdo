@@ -69,7 +69,7 @@ function FocusSide({ onOpen, onChallenge, className = '' }) {
           art={
             nextItem && (
               <span className="relative block size-full">
-                <ForestScene item={nextItem.id} color="#2d7749" progress={1} backdrop={false} className="size-full opacity-60 grayscale transition duration-500 group-hover:opacity-90 group-hover:grayscale-0" />
+                <ForestScene item={nextItem.id} color="#2d7749" progress={1} backdrop={false} className="size-full opacity-30 brightness-0 transition duration-500 group-hover:opacity-100 group-hover:brightness-100" />
                 <Icon name="lock" size={14} className="absolute bottom-0 right-0 text-white drop-shadow" />
               </span>
             )
