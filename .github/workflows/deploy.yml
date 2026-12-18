@@ -28,9 +28,14 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - run: npm run size
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+      - run: npm run size
+      # Guard: the site lives under /<repo>/, so every asset URL in the page must carry that prefix.
+      - run: |
+          if grep -Eq '(src|href)="/(assets|icons)/' dist/index.html; then
+            echo "dist/index.html links assets at the site root instead of under BASE_PATH"; exit 1
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
