@@ -2,6 +2,18 @@
 
 All notable changes. Dates are release dates in Europe/Budapest.
 
+## 1.5.1 — 2026-12-18 · Patched build and test toolchain
+
+No change for users: the app is built from the same code into the same files (only the version number differs).
+
+### Security
+- **Dev toolchain upgraded to patched versions**, clearing every `npm audit` advisory (now 0). They all sat in dev dependencies (`npm audit --omit=dev` was already 0), so the deployed site was never affected; the risk was to the local dev server and the test runner.
+  - Vite 6.4.5 → **6.4.6** (network-exposed dev server RCE, GHSA-p4f5-76q4-ffq7). Still Vite 6; `@vitejs/plugin-react` 4.7 is unchanged.
+  - Vitest 3.2.7 → **4.1.12**, which brings `@vitest/mocker` 4.1.12 (GHSA-82fw-gwwq-j7x9, GHSA-qxg6-89mg-rqv8) and no longer uses `tinypool` (GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr). The unit tests needed no changes.
+  - In the lockfile: `cross-spawn` 7.0.6 → 7.1.2 (via ESLint; GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f) and `semver` 6.3.1 → 6.3.2 (via Babel and eslint-plugin-react; GHSA-rfgr-cjwv-66j6).
+- Checked: the `BASE_PATH=/erdo/` build is byte-identical to the old toolchain's, service worker included (asset list, cache hash and app version are still injected); all 109 unit tests and 49 Playwright tests pass.
+- Note for maintainers: npm 10 (bundled with Node 22) crashes with `Cannot read properties of null (reading 'edgesOut')` when it has to resolve Vitest 4 from scratch (`npm install vitest@…`, or after deleting the lockfile). `npm ci`, a plain `npm install` and adding other packages work. To change the Vitest version, use npm 11: `npx npm@11 install -D vitest@<version>`.
+
 ## 1.5.0 — 2026-12-18 · Rewards: quests, badges, streak shields
 
 ### Added
