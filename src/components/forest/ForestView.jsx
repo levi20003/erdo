@@ -98,7 +98,7 @@ export default function ForestView({ onStartFocus, onShare }) {
           <>
             <div className="mt-2 grid grid-cols-3 divide-x divide-zinc-800">
               <Stat value={grown.length} label={t.forest.stat.grown} aria={t.forest.grown(grown.length)} tone="text-olive-300" />
-              <Stat value={withered} label={t.forest.stat.withered} aria={t.forest.withered(withered)} tone={withered ? 'text-zinc-400' : 'text-zinc-600'} />
+              <Stat value={withered} label={t.forest.stat.withered} aria={t.forest.withered(withered)} tone={withered ? 'text-zinc-400' : 'text-zinc-500'} />
               <Stat value={formatMinutes(minutes)} label={t.forest.stat.focus} />
             </div>
             {/* The forest floor: plants in planting order, every other one set back a little. */}
@@ -221,6 +221,12 @@ function PlantDetails({ session: s, category }) {
             {category.name}
           </dd>
         </div>
+        {s.note && (
+          <div className={row}>
+            <dt className="text-zinc-500">{t.note.label}</dt>
+            <dd className="min-w-0 break-words text-right font-semibold text-zinc-100">{s.note}</dd>
+          </div>
+        )}
         <div className={row}>
           <dt className="text-zinc-500">{t.forest.when}</dt>
           <dd className="text-right tabular-nums font-semibold text-zinc-100">

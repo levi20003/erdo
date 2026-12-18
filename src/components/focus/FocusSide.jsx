@@ -6,6 +6,7 @@ import { t } from '../../lib/strings'
 import { unlockProgress } from '../../lib/unlocks'
 import ChallengeTeaser from '../challenge/ChallengeTeaser'
 import ForestScene from '../growth/ForestScene'
+import QuestsCard from '../rewards/QuestsCard'
 import Icon from '../ui/Icon'
 import SectionTitle from '../ui/SectionTitle'
 
@@ -34,7 +35,7 @@ export function LeafTile({ title, subtitle, children, art, onClick, ariaLabel, c
   )
 }
 
-/** Below the timer: level and next plant as green tiles, then challenges. */
+/** Beside / below the timer: level and next plant as green tiles, today's quests, then challenges. */
 function FocusSide({ onOpen, onChallenge, className = '' }) {
   const { level, title, next, completedCount } = useProgress()
   const xp = Math.round(useCountUp(level.xp - level.floor, { duration: 1100 }))
@@ -43,14 +44,14 @@ function FocusSide({ onOpen, onChallenge, className = '' }) {
 
   return (
     <div className={`flex flex-col gap-3 ${className}`}>
-      <SectionTitle onMore={() => onOpen('stats')} moreLabel={t.nav.stats}>
+      <SectionTitle onMore={() => onOpen('rewards')} moreLabel={t.nav.rewards}>
         {t.sections.growth}
       </SectionTitle>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
         <LeafTile
           title={t.level.label(level.level)}
           subtitle={title}
-          onClick={() => onOpen('stats')}
+          onClick={() => onOpen('rewards')}
           className="animate-fade-up"
           art={
             <span className="grid size-full place-items-center rounded-full bg-white/25 font-display text-2xl font-bold text-white ring-2 ring-white/40">
@@ -77,6 +78,7 @@ function FocusSide({ onOpen, onChallenge, className = '' }) {
           {next && <LeafBar value={unlockProgress(completedCount, next)} label={`${completedCount}/${next.at} · ${t.home.nextValue(next.remaining)}`} />}
         </LeafTile>
       </div>
+      <QuestsCard compact className="mt-2 animate-fade-up [animation-delay:90ms]" />
       <SectionTitle className="mt-2" onMore={() => onOpen('stats')} moreLabel={t.challenge.title}>
         {t.sections.challenges}
       </SectionTitle>

@@ -2,6 +2,27 @@
 
 All notable changes. Dates are release dates in Europe/Budapest.
 
+## 1.5.0 — 2026-12-18 · Rewards: quests, badges, streak shields
+
+### Added
+- **A Rewards tab** (Focus · My forest · Stats · **Rewards** · Profile, `#jutalmak`): your level and where the XP came from (focus minutes, quests, badges), today's quests, streak shields and every badge.
+- **Daily quests.** Three a day (easy, medium, stretch — e.g. "finish a session before noon", "focus for 50 minutes", "focus in 3 categories"), the same for everyone on the same date, new at midnight. +15 XP each, +25 for all three. Also on the Focus screen.
+- **23 badges** in six groups (growth, streak, depth, time of day, discipline, variety), bronze/silver/gold by worth, each with its XP, the day it was earned or the progress towards it.
+- **Streak shields.** Every 7th day in a row earns a shield (at most two); a missed day uses one automatically and the streak lives on. Protected days show a shield in the streak card.
+- **"What are you focusing on?"** An optional line for the next blocks ("Thesis, chapter 2"), shown during the block, saved with the session, in the plant's details and in the CSV export; the last six are one tap away.
+- **"When are you at your best?"** (Stats, from 3 sessions): focus minutes and success rate by time of day, the strongest weekday.
+- **Keyboard shortcuts** on desktop: Space/S start, N note, 1/2/3 length, M sounds, F full screen, ? the list (also in Profile → About).
+
+### Changed
+- **XP = focus minutes + quests + badges**, all derived from the session log (nothing new is stored, nothing can be lost; XP never goes down). Levels went up accordingly.
+- The **celebration** shows the XP actually earned and any badge, quest or shield the block brought.
+- **Start stays on screen**: on desktop the timer sits right under the header with the summary card beside it; phones up to 860 px tall use the compact summary, and iPhone SE-sized ones tighten further. Checked at 320×568 to 1440×900.
+- Higher contrast for small text (stats header, week days, the day timeline's hours).
+- Storage schema 7 (`draftNote`, the note on the timer and on sessions).
+
+### Testing
+- Accessibility audit (axe, WCAG 2.1 AA) of every screen and the main sheets in light and dark; offline test (reload, every screen and a whole block with the network off); a layout matrix of six screen sizes × five screens × two themes; keyboard-only use; a bundle-size budget in CI (`npm run size`).
+
 ## 1.4.0 — 2026-11-15 · In-app updates, a designer's pass, a dock that fits every phone
 
 ### Added

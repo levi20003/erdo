@@ -58,6 +58,7 @@ export default function Sheet({ open, onClose, title, description, children }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        data-state={closing ? 'closed' : 'open'}
         tabIndex={-1}
         className={`relative max-h-[90dvh] w-full overflow-y-auto rounded-t-[1.75rem] border border-b-0 border-zinc-800 bg-zinc-900 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl outline-none sm:max-w-md sm:rounded-3xl sm:border-b sm:p-6 ${
           closing ? 'animate-sheet-down sm:animate-pop-out' : 'animate-sheet-up sm:animate-pop-in'

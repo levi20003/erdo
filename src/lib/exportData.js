@@ -86,6 +86,7 @@ export function buildCsv(state) {
       cat ? growthItem(cat.growth).name : '',
       status[s.status] ?? s.status,
       s.reason ? (reason[s.reason] ?? s.reason) : '',
+      s.note ?? '',
     ]
   })
   return `\uFEFF${[csvHeaders, ...rows].map((r) => r.map((c) => csvCell(c, sep)).join(sep)).join('\r\n')}\r\n`

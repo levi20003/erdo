@@ -57,6 +57,13 @@ function StreakTile({ streak, className = '' }) {
       title={t.streak}
       icon={<Icon name="flame" size={13} />}
       className={`${lit ? 'border-sand/25 hover:border-sand/40' : ''} ${className}`}
+      action={
+        streak.freezes > 0 && (
+          <span className="chip bg-zinc-800 text-zinc-200" title={t.rewards.shieldHint}>
+            <Icon name="shield" size={13} className="text-[#3d8db5]" /> {t.streakCard.shields(streak.freezes)}
+          </span>
+        )
+      }
     >
       {lit && (
         <span
@@ -90,16 +97,23 @@ function StreakTile({ streak, className = '' }) {
         {lastNDays(7).map((d) => {
           const key = dayKey(d)
           const hit = streak.days.has(key)
+          const frozen = !hit && streak.frozen?.has(key)
           return (
             <li key={key} className="flex flex-col items-center gap-1.5">
               <span
+                title={frozen ? t.streakCard.frozen : undefined}
                 className={`grid size-7 place-items-center rounded-full transition-colors ${
-                  hit ? 'bg-sand text-cream shadow-[0_0_10px_rgb(var(--sand)/0.45)]' : 'bg-zinc-800/80 text-transparent'
+                  hit
+                    ? 'bg-sand text-cream shadow-[0_0_10px_rgb(var(--sand)/0.45)]'
+                    : frozen
+                      ? 'bg-[#3d8db5]/15 text-[#3d8db5] ring-1 ring-[#3d8db5]/40'
+                      : 'bg-zinc-800/80 text-transparent'
                 } ${key === todayKey && !hit ? 'ring-1 ring-sand/50' : ''}`}
               >
-                <Icon name="check" size={11} strokeWidth={3} />
+                <Icon name={frozen ? 'shield' : 'check'} size={frozen ? 13 : 11} strokeWidth={frozen ? 2.2 : 3} />
+                {frozen && <span className="sr-only">{t.streakCard.frozen}</span>}
               </span>
-              <span className={`text-[10px] uppercase ${key === todayKey ? 'text-sand' : 'text-zinc-600'}`}>
+              <span className={`text-[10px] uppercase ${key === todayKey ? 'text-sand' : 'text-zinc-500'}`}>
                 {weekdayNarrow(d)}
               </span>
             </li>

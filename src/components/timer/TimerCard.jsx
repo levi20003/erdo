@@ -11,7 +11,7 @@ const corner =
  * rest): only the scene, the clock and Give Up remain, with sound and
  * full-screen in the corners, and the border pulses green/lime to show it is live.
  */
-export default function TimerCard({ pomodoro, onFullscreen, onSound, className = '' }) {
+export default function TimerCard({ pomodoro, onFullscreen, onSound, onNote, className = '' }) {
   const { sound } = useAppStore().state.prefs
   const focusing = pomodoro.timer?.phase === 'focus'
   const ambientOn = sound.ambient !== 'off'
@@ -19,7 +19,7 @@ export default function TimerCard({ pomodoro, onFullscreen, onSound, className =
   return (
     <section
       aria-label="Pomodoro"
-      className={`relative flex min-w-0 flex-col items-center gap-4 overflow-hidden rounded-3xl border bg-zinc-900 px-4 pb-5 pt-5 shadow-card transition-[border-color,box-shadow] duration-700 sm:p-6 ${
+      className={`relative flex min-w-0 flex-col items-center gap-4 overflow-hidden rounded-3xl border bg-zinc-900 px-4 pb-5 pt-5 shadow-card tiny:pb-4 tiny:pt-4 transition-[border-color,box-shadow] duration-700 sm:p-6 ${
         focusing ? 'animate-live-glow justify-center border-olive-400/40' : 'border-zinc-800/80'
       } ${className}`}
     >
@@ -42,7 +42,7 @@ export default function TimerCard({ pomodoro, onFullscreen, onSound, className =
       </div>
 
       <div className="relative w-full">
-        <PomodoroCore pomodoro={pomodoro} />
+        <PomodoroCore pomodoro={pomodoro} onNote={onNote} />
       </div>
 
       {focusing && (

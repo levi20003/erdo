@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { goTo, KEY, MIN, openApp, stored } from './helpers'
 
 // Mobile-like rule: audio may only start inside a user gesture.
-test.use({ launchOptions: { args: ['--autoplay-policy=user-gesture-required'] } })
+test.use({ launchOptions: { args: ['--autoplay-policy=user-gesture-required'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) } })
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {

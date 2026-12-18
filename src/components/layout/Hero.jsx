@@ -23,11 +23,11 @@ const tagline = () => {
 export default function Hero({ screen, tab = screen, onTab }) {
   const { state, actions } = useAppStore()
   const theme = useTheme()
-  const { level, title, completedCount } = useProgress()
+  const { level, title, completedCount, rewards } = useProgress()
   const { nickname, avatar } = state.prefs
   const heading = screen === 'focus' ? t.hero.hi(nickname) : t.nav[screen]
   const sub =
-    screen === 'forest' ? t.hero.forest(completedCount) : screen === 'stats' ? t.hero.stats(level.level, title) : screen === 'settings' ? t.hero.settings : tagline()
+    screen === 'forest' ? t.hero.forest(completedCount) : screen === 'stats' ? t.hero.stats(level.level, title) : screen === 'settings' ? t.hero.settings : screen === 'rewards' ? t.hero.rewards(rewards.badges.filter((b) => b.done).length, rewards.badges.length) : tagline()
 
   return (
     <header className="relative isolate overflow-hidden bg-[linear-gradient(180deg,rgb(var(--hero-from)),rgb(var(--hero-to)))] pb-[4.5rem] pt-[max(1.1rem,env(safe-area-inset-top))] text-white">

@@ -8,9 +8,10 @@ import WeeklyChart from '../dashboard/WeeklyChart'
 import ForestScene from '../growth/ForestScene'
 import ProfileHero from '../profile/ProfileHero'
 import Card from '../ui/Card'
+import TimeProfileCard from './TimeProfileCard'
 import YearMap from './YearMap'
 
-/** Statistics: level and headline numbers, streak, challenges, the year, the week, today, insights. */
+/** Statistics: level and headline numbers, streak, challenges, the year, the week, today, time of day, insights. */
 export default function StatsView({ stats, onShare, onStartFocus, onChallenge, quiet = false }) {
   if (!stats.completedCount && !stats.failedCount) {
     return (
@@ -56,7 +57,12 @@ export default function StatsView({ stats, onShare, onStartFocus, onChallenge, q
       <div className="animate-fade-up" style={stagger(5)}>
         <DailyChart className="h-full" />
       </div>
-      <div className="animate-fade-up md:col-span-2" style={stagger(6)}>
+      {stats.completedCount >= 3 && (
+        <div className="animate-fade-up md:col-span-2" style={stagger(6)}>
+          <TimeProfileCard />
+        </div>
+      )}
+      <div className="animate-fade-up md:col-span-2" style={stagger(7)}>
         <TotalTile completedCount={stats.completedCount} failedCount={stats.failedCount} insights={stats.insights} onShare={onShare} />
       </div>
     </div>

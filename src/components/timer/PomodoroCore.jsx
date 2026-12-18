@@ -7,6 +7,7 @@ import { formatClock } from '../../lib/time'
 import { useAppStore, useCategoryLookup } from '../../store/AppStore'
 import { BreakGuideToggle, BreathingGuide, StretchGuide } from '../breaks/BreakGuide'
 import ForestScene from '../growth/ForestScene'
+import Icon from '../ui/Icon'
 import PresetPicker from './PresetPicker'
 import ProgressRing from './ProgressRing'
 import StageStepper from './StageStepper'
@@ -24,7 +25,7 @@ const TIP_EVERY_SEC = 5 * 60
  * Ring + Erdő scene (or break guide) + growth stages + clock + length + controls.
  * Shared by the card and Focus View; `large` is the stripped-down Focus View variant.
  */
-export default function PomodoroCore({ pomodoro, large = false }) {
+export default function PomodoroCore({ pomodoro, large = false, onNote }) {
   const { state, actions } = useAppStore()
   const categories = useCategoryLookup()
   const [poke, setPoke] = useState(0)
@@ -42,11 +43,12 @@ export default function PomodoroCore({ pomodoro, large = false }) {
   const { sound } = state.prefs
   const elapsed = focusing ? timer.durationSec - remainingSec : 0
   const tip = t.focusTips[Math.floor(elapsed / TIP_EVERY_SEC) % t.focusTips.length]
+  const note = focusing ? timer.note : state.draftNote
 
   return (
-    <div className="flex w-full flex-col items-center gap-3 sm:gap-4">
+    <div className="flex w-full flex-col items-center gap-3 short:gap-2.5 tiny:gap-2 sm:gap-4">
       {/* Sized by height too, so the clock and the button stay on short screens. */}
-      <div className={`relative ${large ? 'w-[min(80vw,50dvh,28rem)]' : 'w-full max-w-[min(16rem,25dvh)] sm:max-w-[min(19rem,36dvh)]'}`}>
+      <div className={`relative ${large ? 'w-[min(80vw,50dvh,28rem)]' : 'w-full max-w-[min(16rem,25dvh)] short:max-w-[min(16rem,22dvh)] tiny:max-w-[min(16rem,20dvh)] sm:max-w-[min(19rem,36dvh)]'}`}>
         <ProgressRing progress={timer ? progress : 0} color={onBreak ? '#ccd478' : category?.color ?? '#2d7749'} live={focusing}>
           {onBreak ? (
             <div key={`break-${state.prefs.breakGuide}`} className="size-full animate-scene-in">
@@ -107,17 +109,38 @@ export default function PomodoroCore({ pomodoro, large = false }) {
           />
         )}
         <p
-          className={`num font-light leading-none text-zinc-50 ${large ? 'text-[5.5rem] sm:text-[7rem]' : 'text-[3.9rem] sm:text-[4.75rem]'}`}
+          className={`num font-light leading-none text-zinc-50 ${large ? 'text-[5.5rem] sm:text-[7rem]' : 'text-[3.9rem] tiny:text-[3.3rem] sm:text-[4.75rem]'}`}
           aria-label={`${t.phase[phase]}: ${clock}`}
         >
           {clock}
         </p>
+        {focusing && note && (
+          <p className={`mt-2 flex max-w-[20rem] items-start gap-1.5 text-center font-semibold leading-snug text-zinc-200 ${large ? 'text-base' : 'text-sm'}`}>
+            <Icon name="note" size={14} className="mt-[3px] shrink-0 text-sand" />
+            <span className="sr-only">{t.note.label}: </span>
+            <span className="min-w-0 break-words">{note}</span>
+          </p>
+        )}
         {focusing && (
           <p key={tip} className="mt-1 max-w-[18rem] animate-fade-in text-center text-xs leading-relaxed text-zinc-500">
             {tip}
           </p>
         )}
       </div>
+
+      {phase === 'idle' && onNote && (
+        <button
+          type="button"
+          onClick={onNote}
+          aria-label={note ? t.note.edit(note) : undefined}
+          className={`press -mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold ${
+            note ? 'border-zinc-700 bg-zinc-800/60 text-zinc-100' : 'border-dashed border-zinc-700 text-zinc-400 hover:border-zinc-600 hover:text-zinc-200'
+          }`}
+        >
+          <Icon name="note" size={14} className={`shrink-0 ${note ? 'text-sand' : ''}`} />
+          <span className="truncate">{note || t.note.add}</span>
+        </button>
+      )}
 
       {phase === 'idle' && !large && <PresetPicker className="w-full max-w-[19rem]" />}
       {onBreak && <BreakGuideToggle value={state.prefs.breakGuide} onChange={(v) => actions.setPref('breakGuide', v)} />}

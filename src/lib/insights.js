@@ -39,3 +39,41 @@ export function computeInsights(sessions, now = new Date()) {
     favoriteCategoryId: favorite?.[0] ?? null,
   }
 }
+
+/** Parts of the day by start hour: [from, to). */
+export const DAY_PARTS = [
+  [0, 6],
+  [6, 9],
+  [9, 12],
+  [12, 15],
+  [15, 18],
+  [18, 21],
+  [21, 24],
+]
+
+/**
+ * "When are you at your best?" — focus minutes and success rate by part of the
+ * day (by start time), and minutes by weekday (Monday first).
+ * best: the part with the most completed minutes; steadiest: the part with the
+ * highest success rate among those tried at least 3 times.
+ */
+export function timeProfile(sessions) {
+  const parts = DAY_PARTS.map(([from, to]) => ({ from, to, minutes: 0, attempts: 0, completed: 0, rate: null }))
+  const weekdays = Array.from({ length: 7 }, (_, day) => ({ day, minutes: 0, completed: 0 }))
+  for (const s of sessions) {
+    const start = new Date(s.start)
+    const part = parts.find((p) => start.getHours() >= p.from && start.getHours() < p.to)
+    part.attempts++
+    if (s.status !== 'completed') continue
+    part.completed++
+    part.minutes += s.durationSec / 60
+    const wd = weekdays[(new Date(s.end).getDay() + 6) % 7]
+    wd.minutes += s.durationSec / 60
+    wd.completed++
+  }
+  for (const p of parts) p.rate = p.attempts ? p.completed / p.attempts : null
+  const best = [...parts].filter((p) => p.completed).sort((a, b) => b.minutes - a.minutes)[0] ?? null
+  const steadiest = [...parts].filter((p) => p.attempts >= 3).sort((a, b) => b.rate - a.rate || b.attempts - a.attempts)[0] ?? null
+  const bestDay = [...weekdays].filter((d) => d.completed).sort((a, b) => b.minutes - a.minutes)[0] ?? null
+  return { parts, weekdays, best, steadiest, bestDay }
+}

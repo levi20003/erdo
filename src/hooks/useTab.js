@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
  * The current screen lives in the URL hash (#fokusz, #erdo, …): the Android back
  * button steps between screens, and a reload keeps the screen.
  */
-const HASHES = { focus: 'fokusz', forest: 'erdo', stats: 'statisztika', settings: 'profil' }
+const HASHES = { focus: 'fokusz', forest: 'erdo', stats: 'statisztika', rewards: 'jutalmak', settings: 'profil' }
 // Older links and bookmarks.
 const LEGACY = { beallitasok: 'settings' }
 export const TAB_IDS = Object.keys(HASHES)

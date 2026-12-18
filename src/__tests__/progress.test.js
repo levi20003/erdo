@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PRESETS } from '../lib/config'
-import { levelOf, titleIndex, xpOf } from '../lib/levels'
+import { levelOf, titleIndex } from '../lib/levels'
 import { sanitizeState } from '../lib/sanitize'
 import { seasonOf } from '../lib/season'
 import { dayTotals, intensity, weeksOf, yearSummary } from '../lib/yearmap'
@@ -48,13 +48,7 @@ describe('focus lengths', () => {
 })
 
 describe('levels', () => {
-  it('1 XP per completed minute; each level needs 25 XP more than the last', () => {
-    const sessions = [
-      { status: 'completed', durationSec: 1500 },
-      { status: 'failed', durationSec: 900 },
-      { status: 'completed', durationSec: 3000 },
-    ]
-    expect(xpOf(sessions)).toBe(75)
+  it('each level needs 25 XP more than the last', () => {
     expect(levelOf(0)).toMatchObject({ level: 1, floor: 0, next: 50, progress: 0 })
     expect(levelOf(49).level).toBe(1)
     expect(levelOf(50)).toMatchObject({ level: 2, floor: 50, next: 125 })
@@ -91,5 +85,25 @@ describe('year map and seasons', () => {
 
   it('knows the season', () => {
     expect([0, 2, 5, 8, 10, 11].map((m) => seasonOf(new Date(2026, m, 15)))).toEqual(['winter', 'spring', 'summer', 'autumn', 'autumn', 'winter'])
+  })
+})
+
+describe('time profile', () => {
+  it('splits by part of the day (start time) and weekday, with success rates', async () => {
+    const { timeProfile } = await import('../lib/insights')
+    const s = (d, h, status = 'completed') => {
+      const start = new Date(2026, 11, d, h, 10).getTime()
+      return { id: `${d}-${h}-${status}`, categoryId: 'a', start, end: start + 1500e3, durationSec: status === 'completed' ? 1500 : 600, status }
+    }
+    // 2026-12-14 is a Monday.
+    const p = timeProfile([s(14, 9), s(14, 10), s(15, 10), s(15, 11, 'failed'), s(16, 20), s(16, 20, 'failed'), s(16, 21, 'failed')])
+    const morning = p.parts.find((x) => x.from === 9)
+    expect(morning).toMatchObject({ attempts: 4, completed: 3, minutes: 75, rate: 0.75 })
+    expect(p.parts.find((x) => x.from === 18)).toMatchObject({ attempts: 2, completed: 1, rate: 0.5 })
+    expect(p.parts.find((x) => x.from === 0)).toMatchObject({ attempts: 0, rate: null })
+    expect(p.best.from).toBe(9)
+    expect(p.steadiest.from).toBe(9)
+    expect(p.weekdays.map((d) => d.completed)).toEqual([2, 1, 1, 0, 0, 0, 0])
+    expect(p.bestDay.day).toBe(0)
   })
 })

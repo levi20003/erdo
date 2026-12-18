@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
-import { levelOf, titleIndex, xpOf } from '../lib/levels'
+import { computeRewards } from '../lib/badges'
+import { levelOf, titleIndex } from '../lib/levels'
+import { questProgress } from '../lib/quests'
 import { completed, computeStreak } from '../lib/stats'
 import { t } from '../lib/strings'
 import { dayKey } from '../lib/time'
@@ -14,10 +16,14 @@ export function useProgress() {
   return useMemo(() => {
     const done = completed(sessions)
     const todays = done.filter((s) => dayKey(s.end) === today)
-    const xp = xpOf(sessions)
+    // Badges, quests and XP are one replay of the log (lib/badges.js).
+    const rewards = computeRewards(sessions)
+    const xp = rewards.xp
     const level = levelOf(xp)
     return {
       xp,
+      rewards,
+      quests: questProgress(today, todays),
       level,
       title: t.levels.titles[titleIndex(level.level)],
       todayCount: todays.length,

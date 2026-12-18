@@ -1,5 +1,5 @@
-import { cleanName, MAX_CHALLENGES, sanitizeChallenge } from '../lib/challenge'
-import { AVATARS, BREAK_SEC, CELEBRATION_MS, DEFAULT_AVATAR, MIN_LOGGED_FAIL_SEC, PRESET_IDS, PRESETS, THEMES } from '../lib/config'
+import { cleanName, cleanText, MAX_CHALLENGES, sanitizeChallenge } from '../lib/challenge'
+import { AVATARS, BREAK_SEC, CELEBRATION_MS, DEFAULT_AVATAR, MAX_NOTE, MIN_LOGGED_FAIL_SEC, PRESET_IDS, PRESETS, THEMES } from '../lib/config'
 import { sanitizeGoal, sanitizeSound, sanitizeState } from '../lib/sanitize'
 import { uid } from '../lib/time'
 
@@ -14,6 +14,7 @@ import { uid } from '../lib/time'
  *                        onboarded: boolean, sound: { chime, volume, vibrate, ambient, ambientVolume },
  *                        theme: 'system'|'light'|'dark', preset: '25'|'50'|'90', dailyGoal: 1..12, nickname }
  *  challenges          [{ id, role: 'host'|'guest', goal, days, start, opponent, opponentDone, opponentAt, createdAt }]
+ *  draftNote           "what are you focusing on?" for the next block ('' = none); copied to timer.note → session.note
  *  schemaVersion       SCHEMA_VERSION (lib/migrations.js)
  *
  * Time-dependent actions carry `now`, so the reducer is pure and testable.
@@ -42,6 +43,8 @@ export function reducer(state, action) {
           durationSec: preset.focus,
           breakSec: preset.break,
           pageLoadId: action.pageLoadId,
+          // The intention typed before starting travels with the block into its session.
+          ...(state.draftNote ? { note: state.draftNote } : {}),
         },
       }
     }
@@ -58,6 +61,7 @@ export function reducer(state, action) {
         end: timer.endsAt,
         durationSec: timer.durationSec,
         status: 'completed',
+        ...(timer.note ? { note: timer.note } : {}),
       }
       const breakSec = timer.breakSec ?? BREAK_SEC
       return {
@@ -88,6 +92,7 @@ export function reducer(state, action) {
         plannedSec: timer.durationSec,
         status: 'failed',
         reason: action.reason,
+        ...(timer.note ? { note: timer.note } : {}),
       }
       return { ...state, sessions: [...state.sessions, session], timer: null }
     }
@@ -133,6 +138,10 @@ export function reducer(state, action) {
 
     case 'SET_DAILY_GOAL':
       return { ...state, prefs: { ...state.prefs, dailyGoal: sanitizeGoal(action.goal) } }
+
+    case 'SET_DRAFT_NOTE':
+      // Kept after a session, so a series of blocks on the same task needs typing only once.
+      return { ...state, draftNote: cleanText(action.note, MAX_NOTE) }
 
     case 'SET_NICKNAME':
       return { ...state, prefs: { ...state.prefs, nickname: cleanName(action.name) } }

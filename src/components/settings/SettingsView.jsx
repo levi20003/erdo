@@ -6,7 +6,7 @@ import DataCard from './DataCard'
 import { AppearanceCard, FocusCard } from './PreferencesCard'
 
 /** The Profile screen: who you are, how the app looks and sounds, what you focus on, and your data. */
-export default function SettingsView({ onGoal }) {
+export default function SettingsView({ onGoal, onShortcuts }) {
   const stagger = (i) => ({ animationDelay: `${i * 50}ms` })
   return (
     <div className="grid min-w-0 grid-cols-1 items-start gap-4 md:grid-cols-2">
@@ -30,7 +30,7 @@ export default function SettingsView({ onGoal }) {
           <DataCard />
         </div>
         <div className="animate-fade-up" style={stagger(4)}>
-          <AboutCard />
+          <AboutCard onShortcuts={onShortcuts} />
         </div>
       </div>
     </div>

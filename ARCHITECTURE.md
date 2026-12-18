@@ -44,11 +44,12 @@ main.jsx
 
 ```js
 {
-  schemaVersion: 6,
+  schemaVersion: 7,
   categories: [{ id, name, color, growth: 'tolgy' | 'fenyves' | 'szikla' | 'gomba' | 'nyir' | 'cseresznye' }],
-  sessions:   [{ id, categoryId, start, end, durationSec, status: 'completed' | 'failed', reason?, plannedSec? }],
+  sessions:   [{ id, categoryId, start, end, durationSec, status: 'completed' | 'failed', reason?, plannedSec?, note? }],
   selectedCategoryId,
-  timer: null | { phase: 'focus' | 'break', categoryId, startedAt, endsAt, durationSec, breakSec?, pageLoadId? },
+  timer: null | { phase: 'focus' | 'break', categoryId, startedAt, endsAt, durationSec, breakSec?, pageLoadId?, note? },
+  draftNote: string (≤ 80), // "What are you focusing on?" for the next blocks; copied onto the timer at start
   prefs: {
     breakGuide: 'breathing' | 'stretch', lang: 'hu' | 'en', feedback: null | { shownAt, dismissals, rating },
     onboarded: boolean,
@@ -108,6 +109,18 @@ The visual language follows the design mock-ups: a green gradient header (`Hero`
 
 `PRESETS` in `lib/config.js` defines 25/5, 50/10 and 90/15. `START_FOCUS` reads `prefs.preset` and stores the break length on the timer (`breakSec`), so changing the preset never affects a running block. A failed block stores `plannedSec` so its withered plant shows how far it got. The daily goal and levels are derived from the sessions on render (`useProgress`), never stored.
 
+## Rewards (derived, never stored)
+
+Everything rewarding is a pure function of the session log, so it can't drift, be lost or be gamed by editing one field:
+
+- **Streak and shields** (`lib/stats.js`, `streakDays`): walks every day from the first active one to today. An active day extends the run and every 7th earns a shield (`FREEZE_EVERY`, at most `MAX_FREEZES` = 2); a missed day spends a shield if there is one (the day is marked frozen) or ends the run; today never breaks it.
+- **Daily quests** (`lib/quests.js`): three per day, one per tier, picked by an FNV-1a hash of the date — the same for everyone, no randomness to store. Progress is measured from that day's completed sessions; 15 XP each, 25 bonus for all three.
+- **Badges** (`lib/badges.js`): `computeRewards(sessions, today)` replays the log day by day (one pass, through `streakDays`), keeps running facts (completed, minutes, longest run, deep blocks, early/late starts, weekends, clean runs, comebacks, categories, full quest days) and records the day each badge's target was first met. It returns the badges, quest XP and badge XP.
+- **XP** = whole focus minutes + quest XP + badge XP (`xpOf`); levels (`levelOf`) need 50, 75, 100, … XP. Adding a session never lowers XP.
+- The celebration compares rewards before and after the newest session (badges, quests, shields, level), the same way it detects a level-up.
+
+`useProgress` computes all of it once per change of the log (or of the day) and every reward UI reads from there.
+
 ## Challenges (no server)
 
 A challenge is created locally (`role: 'host'`) and shared as `…/#k=<base64url JSON>` holding `{ id, goal, days, start, nickname, count, sender role, time }`. `useChallengeInbox` reads the token on load and on `hashchange`, removes it from the address, and validates every field (`decodeChallenge`: id format, ranges, real calendar date within ±60 days, sane timestamps, ≤ 600 characters, nickname stripped of control/invisible characters). An unknown host link is an invitation (accept → `role: 'guest'`); a link from the other side updates the opponent's count only if it is newer; one's own link changes nothing. Each side's count is only as fresh as the last link received.
@@ -126,7 +139,11 @@ A challenge is created locally (`role: 'host'`) and shared as `…/#k=<base64url
 
 ## Screens and navigation
 
-`useTab` maps four screens to URL hashes (`#fokusz`, `#erdo`, `#statisztika`, `#profil`; the old `#beallitasok` still opens Profile), so the browser/Android back button moves between them and a reload keeps the screen. `BottomNav` (phones) and `HeaderNav` (`md` and up) render the same items. While a focus block runs the screen is forced to the timer and the header and tabs are not rendered. The phone tab bar is a dock floating above the bottom edge (`padding-bottom: max(0.75rem, safe-area-inset-bottom + 0.5rem)`), over the page colour, so it sits correctly with gesture bars, three-button bars and rounded display corners alike. The menu highlights at once (`tab`) while the content follows through `useDeferredValue`, and the lazy screens are preloaded on idle, so switching never shows a loading state. Forest, Stats, Settings, the introduction and the share panel are lazy chunks.
+`useTab` maps five screens to URL hashes (`#fokusz`, `#erdo`, `#statisztika`, `#jutalmak`, `#profil`; the old `#beallitasok` still opens Profile), so the browser/Android back button moves between them and a reload keeps the screen. `BottomNav` (phones) and `HeaderNav` (`md` and up) render the same items. While a focus block runs the screen is forced to the timer and the header and tabs are not rendered. The phone tab bar is a dock floating above the bottom edge (`padding-bottom: max(0.75rem, safe-area-inset-bottom + 0.5rem)`), over the page colour, so it sits correctly with gesture bars, three-button bars and rounded display corners alike. The menu highlights at once (`tab`) while the content follows through `useDeferredValue`, and the lazy screens are preloaded on idle, so switching never shows a loading state. Forest, Stats, Rewards, Settings, the introduction and the share panel are lazy chunks.
+
+On the Focus screen the timer is the first thing on every size: on desktop (`lg`) a grid puts it in the left column right under the header, with the summary card heading the right column; on phones the `short` (≤ 860 px tall) and `tiny` (≤ 700 px) screens in `tailwind.config.js` compact the summary, the ring and the gaps so Start stays above the dock (checked by `e2e/quality.spec.js` from 320×568 to 1440×900).
+
+**Keyboard** (`useShortcuts`): a key → handler map, ignored while typing, with Ctrl/Alt/⌘ held or while a sheet is open (a sheet animating out, `data-state="closed"`, no longer counts); a handler returning `false` lets the key through.
 
 The first run (welcome → local profile → focus choice, or welcome → restore a backup) shows while `prefs.onboarded` is false (never over a running block); the migration to schema 3 marks existing users with sessions as onboarded. The profile is just `prefs.nickname` and `prefs.avatar`: there is no account or password, and restoring a backup fills in a missing name and avatar.
 
@@ -162,4 +179,4 @@ Measured in Chromium (5 s samples): an idle dashboard does **zero** layouts per 
 - only the active breathing arc animates;
 - `prefers-reduced-motion` disables motion and shows the celebration as a still card.
 
-Bundle (production, gzip): main JS 105 kB, CSS 20 kB (incl. the two tiny Hungarian font subsets), fonts 72 kB; Forest, Stats, Settings, the introduction and Share load on demand. The service worker precaches all of it for offline use.
+Bundle (production, gzip): main JS 110 kB, CSS 20 kB (incl. the two tiny Hungarian font subsets), fonts 72 kB; Forest, Stats, Rewards, Settings, the introduction and Share load on demand. The service worker precaches all of it for offline use. `npm run size` (`scripts/check-bundle.js`, also in CI) fails the build above 120 kB for the main JS, 25 kB CSS, 15 kB per screen or 190 kB in total.

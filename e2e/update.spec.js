@@ -41,7 +41,7 @@ const workerVersion = (page) =>
 test('check for updates in Profile; a new version installs, waits, and one tap applies it', async ({ page }) => {
   deployedSw = null
   await page.goto(base)
-  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ schemaVersion: 6, prefs: { onboarded: true } })), KEY)
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ schemaVersion: 7, prefs: { onboarded: true } })), KEY)
   await page.reload()
   await page.waitForFunction(() => navigator.serviceWorker.controller)
   const current = await workerVersion(page)
@@ -76,7 +76,7 @@ test('the update prompt never interrupts a focus block', async ({ page }) => {
   deployedSw = null
   await page.clock.install()
   await page.goto(base)
-  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ schemaVersion: 6, prefs: { onboarded: true } })), KEY)
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ schemaVersion: 7, prefs: { onboarded: true } })), KEY)
   await page.reload()
   await page.waitForFunction(() => navigator.serviceWorker.controller)
   const current = await workerVersion(page)

@@ -92,4 +92,10 @@ describe('migrations', () => {
     expect(data.categories.map((c) => c.color)).toEqual(['#62a16a', '#123456'])
     expect(migrate({ schemaVersion: 5 }).data.categories).toBeUndefined()
   })
+
+  it('6 → 7: an empty draft note; sessions untouched', () => {
+    const { data } = migrate({ schemaVersion: 6, sessions: legacy.sessions })
+    expect(data.draftNote).toBe('')
+    expect(data.sessions).toEqual(legacy.sessions)
+  })
 })

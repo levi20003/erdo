@@ -24,14 +24,17 @@ const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v)
 
 /** Removes control and invisible formatting characters, collapses spaces, caps the length. */
-export function cleanName(raw) {
+export function cleanText(raw, max) {
   if (typeof raw !== 'string') return ''
-  const visible = [...raw].filter((ch) => {
+  // Line breaks and tabs become spaces (they separate words); other control characters go.
+  const visible = [...raw.replace(/[\t\n\r]/g, ' ')].filter((ch) => {
     const c = ch.codePointAt(0)
     return c >= 32 && !(c >= 0x7f && c <= 0x9f) && !(c >= 0x200b && c <= 0x200f) && !(c >= 0x2028 && c <= 0x202e) && !(c >= 0x2060 && c <= 0x206f) && c !== 0xfeff
   })
-  return [...visible.join('').replace(/\s+/g, ' ').trim()].slice(0, MAX_NICKNAME).join('').trim()
+  return [...visible.join('').replace(/\s+/g, ' ').trim()].slice(0, max).join('').trim()
 }
+
+export const cleanName = (raw) => cleanText(raw, MAX_NICKNAME)
 
 const validDay = (key) => DAY.test(key) && dayKey(parseDayKey(key)) === key
 

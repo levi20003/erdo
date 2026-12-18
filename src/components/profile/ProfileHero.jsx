@@ -12,7 +12,7 @@ function Stat({ value, decimals = 0, label, delay }) {
       <span className="num font-display text-2xl font-semibold text-zinc-50 sm:text-3xl">
         {shown.toLocaleString(getLocale(), { maximumFractionDigits: decimals, minimumFractionDigits: decimals })}
       </span>
-      <span className="text-[11px] leading-tight text-zinc-500">{label}</span>
+      <span className="text-[11px] leading-tight text-zinc-400">{label}</span>
     </div>
   )
 }
@@ -34,7 +34,7 @@ function ProfileHero({ totalMin, completedCount, bestStreak, className = '' }) {
         <Ring value={level.progress} size={92} stroke={7} glow>
           <span className="flex flex-col items-center leading-none">
             <span className="num font-display text-4xl font-semibold text-zinc-50">{level.level}</span>
-            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">{t.level.unit}</span>
+            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">{t.level.unit}</span>
           </span>
         </Ring>
         <div className="min-w-0 flex-1">
@@ -48,7 +48,7 @@ function ProfileHero({ totalMin, completedCount, bestStreak, className = '' }) {
               style={{ width: `${Math.max(2, level.progress * 100)}%` }}
             />
           </div>
-          <p className="num mt-1.5 flex flex-wrap justify-between gap-x-3 text-xs text-zinc-500">
+          <p className="num mt-1.5 flex flex-wrap justify-between gap-x-3 text-xs text-zinc-400">
             <span>{t.level.xp(into, span)}</span>
             <span>{t.level.toNext(level.next - level.xp)}</span>
           </p>
@@ -59,7 +59,7 @@ function ProfileHero({ totalMin, completedCount, bestStreak, className = '' }) {
         <Stat value={completedCount} label={t.profile.plants} delay={200} />
         <Stat value={bestStreak} label={t.profile.bestStreak} delay={300} />
       </div>
-      <p className="relative mt-3 text-[11px] text-zinc-500">{t.level.howTo}</p>
+      <p className="relative mt-3 text-[11px] text-zinc-400">{t.level.howTo}</p>
     </section>
   )
 }

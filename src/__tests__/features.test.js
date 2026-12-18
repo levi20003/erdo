@@ -107,3 +107,38 @@ describe('reducer: new actions', () => {
     expect(reducer(s, { type: 'FEEDBACK_RATE', rating: 9, now: 8 })).toBe(s)
   })
 })
+
+describe('session notes', () => {
+  it('the draft note travels with the block into its session, cleaned and capped; it stays for the next block', async () => {
+    const { createInitialState, reducer } = await import('../store/reducer')
+    let s = createInitialState(null)
+    s = reducer(s, { type: 'SET_DRAFT_NOTE', note: '  Szakdolgozat\u200b   2. fejezet\n' + 'x'.repeat(200) })
+    expect(s.draftNote.startsWith('Szakdolgozat 2. fejezet x')).toBe(true)
+    expect(s.draftNote).toHaveLength(80)
+    s = reducer(s, { type: 'SET_DRAFT_NOTE', note: 'Matek' })
+    s = reducer(s, { type: 'START_FOCUS', now: 1000, pageLoadId: 'p' })
+    expect(s.timer.note).toBe('Matek')
+    s = reducer(s, { type: 'COMPLETE_PHASE', now: s.timer.endsAt })
+    expect(s.sessions[0].note).toBe('Matek')
+    expect(s.draftNote).toBe('Matek')
+    s = reducer(s, { type: 'SET_DRAFT_NOTE', note: '' })
+    s = reducer(reducer(s, { type: 'SKIP_BREAK' }), { type: 'START_FOCUS', now: 1e7, pageLoadId: 'p' })
+    expect(s.timer.note).toBeUndefined()
+  })
+
+  it('saved notes are repaired like everything else', async () => {
+    const { sanitizeState } = await import('../lib/sanitize')
+    const s = sanitizeState({
+      schemaVersion: 7,
+      draftNote: 42,
+      sessions: [
+        { id: 'a', categoryId: 'tanulas', start: 0, end: 1500e3, durationSec: 1500, status: 'completed', note: '   ' },
+        { id: 'b', categoryId: 'tanulas', start: 2e6, end: 3.5e6, durationSec: 1500, status: 'completed', note: { evil: true } },
+        { id: 'c', categoryId: 'tanulas', start: 4e6, end: 5.5e6, durationSec: 1500, status: 'completed', note: 'Olvasás' },
+      ],
+    })
+    expect(s.draftNote).toBe('')
+    expect(s.sessions.map((x) => x.note)).toEqual([undefined, undefined, 'Olvasás'])
+  })
+})
+

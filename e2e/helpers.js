@@ -6,11 +6,12 @@ export const MIN = 60_000
 /**
  * Opens the app with Playwright's fake clock and optional saved state. By default
  * it is a returning user (introduction already seen); pass { firstRun: true }
- * for a brand-new one.
+ * for a brand-new one, and { time } to start the clock at a fixed moment (daily
+ * quests depend on the date).
  */
-export async function openApp(page, saved, { firstRun = false } = {}) {
-  if (saved === undefined && !firstRun) saved = { schemaVersion: 6, prefs: { onboarded: true } }
-  await page.clock.install()
+export async function openApp(page, saved, { firstRun = false, time } = {}) {
+  if (saved === undefined && !firstRun) saved = { schemaVersion: 7, prefs: { onboarded: true } }
+  await page.clock.install(time === undefined ? undefined : { time })
   await page.goto('/')
   await page.evaluate(([key, value]) => {
     localStorage.clear()

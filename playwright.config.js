@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 4300
+export const CHROMIUM = process.env.PW_CHROMIUM || undefined
 
 export default defineConfig({
   testDir: 'e2e',
@@ -11,6 +12,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
+    // CI runs in the official Playwright image. Elsewhere a preinstalled Chromium can be used instead: PW_CHROMIUM=/path/to/chrome.
+    launchOptions: CHROMIUM ? { executablePath: CHROMIUM } : {},
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] }, grepInvert: /@mobile/ },

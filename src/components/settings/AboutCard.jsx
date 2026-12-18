@@ -11,7 +11,7 @@ import Icon from '../ui/Icon'
 import ListRow from '../ui/ListRow'
 
 /** About: version and privacy, replay the introduction, write a suggestion, the local error log. */
-export default function AboutCard({ className = '' }) {
+export default function AboutCard({ onShortcuts, className = '' }) {
   const { actions } = useAppStore()
   const [errorCount, setErrorCount] = useState(() => readErrorLog().length)
   const update = useUpdate()
@@ -48,6 +48,7 @@ export default function AboutCard({ className = '' }) {
           />
         )}
         <ListRow icon="play" tone="neutral" title={t.settings.replayIntro} onClick={actions.showOnboarding} />
+        {onShortcuts && <ListRow icon="keyboard" tone="neutral" title={t.shortcuts.title} description={t.shortcuts.hint} onClick={onShortcuts} className="hidden md:flex" />}
         <ListRow icon="chat" tone="neutral" title={t.feedback.write} description={t.settings.feedbackHint} href={FEEDBACK_URL} />
         <ListRow
           icon="alert"

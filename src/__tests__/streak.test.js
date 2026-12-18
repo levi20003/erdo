@@ -26,6 +26,30 @@ describe('computeStreak', () => {
   })
 })
 
+describe('streak freezes', () => {
+  const run = (from, n) => Array.from({ length: n }, (_, i) => done(at(2026, 10, from + i)))
+
+  it('earns a freeze on the 7th day and spends it on a missed day', () => {
+    const sessions = [...run(1, 7), done(at(2026, 10, 9))] // 1–7 done, 8 missed, 9 done
+    const s = computeStreak(sessions, new Date(at(2026, 10, 9, 20)))
+    expect(s).toMatchObject({ current: 8, longest: 8, freezes: 0 })
+    expect([...s.frozen]).toEqual(['2026-10-08'])
+  })
+
+  it('a second missed day without a freeze ends the run, but the freezes bank is kept at most 2', () => {
+    const sessions = run(1, 21) // three milestones → capped at 2
+    expect(computeStreak(sessions, new Date(at(2026, 10, 21, 20))).freezes).toBe(2)
+    // 22 and 23 missed: both covered; 24 missed: run over.
+    expect(computeStreak(sessions, new Date(at(2026, 10, 24, 9)))).toMatchObject({ current: 21, freezes: 0 })
+    expect(computeStreak(sessions, new Date(at(2026, 10, 25, 9)))).toMatchObject({ current: 0, longest: 21 })
+  })
+
+  it('without a freeze, one missed day breaks the run as before', () => {
+    const sessions = [...run(1, 3), done(at(2026, 10, 5))]
+    expect(computeStreak(sessions, new Date(at(2026, 10, 5, 20)))).toMatchObject({ current: 1, longest: 3, freezes: 0 })
+  })
+})
+
 describe('growth stages', () => {
   it('maps progress to the five stages at the documented thresholds', () => {
     expect(STAGE_AT.map(stageOf)).toEqual([0, 1, 2, 3, 4])

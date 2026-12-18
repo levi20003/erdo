@@ -24,6 +24,9 @@ export const MAX_DAILY_GOAL = 12
 
 /** The local profile: a nickname (also shown to a friend in a challenge link) and an avatar. No account, no password. */
 export const MAX_NICKNAME = 20
+
+/** "What are you focusing on?" — an optional line saved with each session. */
+export const MAX_NOTE = 80
 export const AVATARS = ['sprout', 'fox', 'owl', 'deer', 'bear', 'hedgehog', 'rabbit', 'squirrel', 'frog', 'bird']
 export const DEFAULT_AVATAR = 'sprout'
 
@@ -55,8 +58,9 @@ export const STORAGE_KEY = 'focusgrove:v1'
  *   4 — prefs.theme, prefs.preset, prefs.dailyGoal, prefs.nickname, challenges
  *   5 — prefs.avatar (local profile: nickname + avatar, no account)
  *   6 — category colours moved from the old olive/sand palette to the current one
+ *   7 — "what are you focusing on?": draftNote, timer.note, session.note
  */
-export const SCHEMA_VERSION = 6
+export const SCHEMA_VERSION = 7
 
 /** End-of-phase sounds (synthesised in lib/sound.js; no audio files). */
 export const CHIMES = ['harang', 'csengo', 'madar', 'fa', 'off']

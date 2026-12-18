@@ -18,6 +18,7 @@ export function createActions(dispatch) {
     showOnboarding: () => dispatch({ type: 'SHOW_ONBOARDING' }),
     setDailyGoal: (goal) => dispatch({ type: 'SET_DAILY_GOAL', goal }),
     setNickname: (name) => dispatch({ type: 'SET_NICKNAME', name }),
+    setDraftNote: (note) => dispatch({ type: 'SET_DRAFT_NOTE', note }),
     addChallenge: (challenge) => dispatch({ type: 'ADD_CHALLENGE', challenge }),
     acceptChallenge: (link) => dispatch({ type: 'ACCEPT_CHALLENGE', link, now: Date.now() }),
     updateChallenge: (link) => dispatch({ type: 'UPDATE_CHALLENGE', link }),

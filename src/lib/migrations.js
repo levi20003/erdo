@@ -48,6 +48,8 @@ const STEPS = {
       ? data.categories.map((c) => (isObj(c) && typeof c.color === 'string' && LEGACY_COLORS[c.color.toLowerCase()] ? { ...c, color: LEGACY_COLORS[c.color.toLowerCase()] } : c))
       : data.categories,
   }),
+  // 6 → 7: sessions can carry a short note ("what are you focusing on?"); none so far.
+  6: (data) => ({ ...data, draftNote: '' }),
 }
 
 /** The schema version stored in `raw`; unversioned data is version 1. */

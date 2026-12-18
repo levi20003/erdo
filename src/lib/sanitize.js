@@ -1,4 +1,4 @@
-import { cleanName, sanitizeChallenges } from './challenge'
+import { cleanName, cleanText, sanitizeChallenges } from './challenge'
 import {
   AMBIENTS,
   AVATARS,
@@ -12,6 +12,7 @@ import {
   FOCUS_LENGTHS,
   MAX_DAILY_GOAL,
   MAX_FOCUS_SEC,
+  MAX_NOTE,
   PALETTE,
   PRESET_IDS,
   SCHEMA_VERSION,
@@ -71,7 +72,12 @@ function sanitizeSessions(raw) {
         s.durationSec <= MAX_FOCUS_SEC &&
         (s.status === 'completed' || s.status === 'failed'),
     )
-    .map(({ plannedSec, ...s }) => ({ ...s, id: String(s.id), ...(FOCUS_LENGTHS.includes(plannedSec) ? { plannedSec } : {}) }))
+    .map(({ plannedSec, note, ...s }) => ({
+      ...s,
+      id: String(s.id),
+      ...(FOCUS_LENGTHS.includes(plannedSec) ? { plannedSec } : {}),
+      ...(cleanText(note, MAX_NOTE) ? { note: cleanText(note, MAX_NOTE) } : {}),
+    }))
     .filter((s) => !seen.has(s.id) && seen.add(s.id))
     .sort((a, b) => a.end - b.end)
 }
@@ -91,6 +97,7 @@ function sanitizeTimer(raw, categoryIds) {
     // The break that follows this focus block (its length depends on the preset).
     ...(raw.phase === 'focus' && BREAK_LENGTHS.includes(raw.breakSec) ? { breakSec: raw.breakSec } : {}),
     ...(isStr(raw.pageLoadId) ? { pageLoadId: raw.pageLoadId } : {}),
+    ...(raw.phase === 'focus' && cleanText(raw.note, MAX_NOTE) ? { note: cleanText(raw.note, MAX_NOTE) } : {}),
   }
 }
 
@@ -151,6 +158,7 @@ export function sanitizeState(raw) {
     timer: sanitizeTimer(src.timer, ids),
     prefs: sanitizePrefs(src.prefs),
     challenges: sanitizeChallenges(src.challenges),
+    draftNote: cleanText(src.draftNote, MAX_NOTE),
     schemaVersion: SCHEMA_VERSION,
   }
 }

@@ -35,7 +35,7 @@ function DailyChart({ className }) {
       </div>
 
       <div className="mb-5">
-        <div className="relative h-9 overflow-hidden rounded-xl bg-zinc-950/70 ring-1 ring-inset ring-zinc-800/60" aria-label={t.aria.timeline}>
+        <div className="relative h-9 overflow-hidden rounded-xl bg-zinc-950/70 ring-1 ring-inset ring-zinc-800/60" role="img" aria-label={t.aria.timeline}>
           {today.map((s) => {
             const left = ((Math.max(s.start, midnight) - midnight) / DAY_MS) * 100
             const width = Math.max(0.6, ((s.end - Math.max(s.start, midnight)) / DAY_MS) * 100)
@@ -55,7 +55,7 @@ function DailyChart({ className }) {
             )
           })}
         </div>
-        <div className="mt-1 flex justify-between text-[10px] tabular-nums text-zinc-600">
+        <div className="mt-1 flex justify-between text-[10px] tabular-nums text-zinc-500">
           {[0, 6, 12, 18, 24].map((h) => (
             <span key={h}>{h}:00</span>
           ))}
